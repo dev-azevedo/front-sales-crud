@@ -1,126 +1,105 @@
 <template>
-  <form
-    class="flex flex-col w-full lg:w-1/2 p-10 lg:p-2"
-    data-aos="zoom-in"
-    data-aos-offset="200"
-    data-aos-easing="ease-in-out"
-  >
-    <div
-      class="text-6xl lg:text-8xl spicy-rice-regular mb-16 flex justify-center"
-    >
-      <span class="text-emerald-400">Sales</span>
-      <span class="text-slate-900">Crud</span>
-    </div>
-
-    <div class="mb-5">
-      <span>Junte-se a nós e aproveite os melhores produtos.</span>
-    </div>
-
-    <input
-      type="text"
-      placeholder="Nome completo"
-      class="mb-3 rounded-md p-2 outline-none border focus:border-b-emerald-400"
-      v-model="fullName"
-    />
-
-    <input
-      type="email"
-      placeholder="Email"
-      class="mb-3 rounded-md p-2 outline-none border focus:border-b-emerald-400"
-      v-model.lazy="email"
-    />
-
-    <div class="border focus-within:border-b-emerald-400 rounded-md flex mb-3">
-      <input
-        :type="typeInputPassword"
-        placeholder="Senha"
-        class="outline-none w-full p-2"
-        v-model.lazy="password"
-      />
-      <button
-        v-if="typeInputPassword === 'password'"
-        type="button"
-        @click="typeInputPassword = 'text'"
-        class="p-1"
-      >
-        <i class="bi bi-eye text-xl"></i>
-      </button>
-
-      <button
-        v-else
-        type="button"
-        @click.prevent="typeInputPassword = 'password'"
-        class="p-1"
-      >
-        <i class="bi bi-eye-slash text-xl"></i>
-      </button>
-    </div>
-
-    <div class="border focus-within:border-b-emerald-400 rounded-md flex mb-3">
-      <input
-        :type="typeInputConfirmPassword"
-        placeholder="Confirme sua senha"
-        class="outline-none w-full p-2"
-        v-model.lazy="confirmPassword"
-      />
-      <button
-        v-if="typeInputConfirmPassword === 'password'"
-        type="button"
-        @click="typeInputConfirmPassword = 'text'"
-        class="p-1"
-      >
-        <i class="bi bi-eye text-xl"></i>
-      </button>
-
-      <button
-        v-else
-        type="button"
-        @click.prevent="typeInputConfirmPassword = 'password'"
-        class="p-1"
-      >
-        <i class="bi bi-eye-slash text-xl"></i>
-      </button>
-    </div>
-
-    <input
-      type="text"
-      placeholder="Data de nascimento"
-      class="mb-1 rounded-md p-2 outline-none border focus:border-b-emerald-400"
-      :class="{ 'mb-5': !disabledSendBtn }"
-      v-mask="'##/##/####'"
-      v-model="birthOfDate"
-    />
-
-    <Transition>
-      <div
-        v-show="disabledSendBtn"
-        class="mb-5 flex justify-center transition-all ease-in-out duration-200"
-      >
-        <span class="text-red-500"
-          >*Todos os campos são obrigatórios para cadastrar</span
-        >
+  <form class="flex flex-col gap-3.5" @submit.prevent="!disabledSendBtn && !loading && register()">
+    <div class="flex flex-col gap-1.5">
+      <label for="signup-name" class="field-label">Nome completo</label>
+      <div class="field">
+        <input
+          id="signup-name"
+          type="text"
+          autocomplete="name"
+          placeholder="Nome e sobrenome"
+          v-model="fullName"
+        />
       </div>
-    </Transition>
-
-    <div class="flex flex-col gap-3">
-      <button
-        type="button"
-        class="bg-emerald-400 text-white rounded-md p-2 flex justify-center"
-        @click="register()"
-        :disabled="disabledSendBtn || loading"
-      >
-        <Spinner v-if="loading" :size="'h-6 w-6'" />
-        <span v-else>Cadastrar</span>
-      </button>
-
-      <button
-        type="button"
-        class="bg-slate-900 text-white rounded-md p-2"
-        @click="emit('styleInit', false), resetForm()"
-      >
-        Já tenho conta
-      </button>
     </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="signup-email" class="field-label">E-mail</label>
+      <div class="field">
+        <input
+          id="signup-email"
+          type="email"
+          autocomplete="email"
+          placeholder="voce@empresa.com"
+          v-model.lazy="email"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="signup-password" class="field-label">Senha</label>
+      <div class="field pr-1.5">
+        <input
+          id="signup-password"
+          :type="typeInputPassword"
+          autocomplete="new-password"
+          placeholder="Mínimo de 8 caracteres"
+          v-model.lazy="password"
+        />
+            <button
+              type="button"
+              class="pressable flex h-10 w-10 items-center justify-center rounded-[10px] text-muted hover:bg-canvas"
+              :aria-label="typeInputPassword === 'password' ? 'Mostrar senha' : 'Ocultar senha'"
+              @click="typeInputPassword = typeInputPassword === 'password' ? 'text' : 'password'"
+            >
+              <i
+                :class="['bi text-lg', typeInputPassword === 'password' ? 'bi-eye' : 'bi-eye-slash']"
+                aria-hidden="true"
+              ></i>
+            </button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="signup-confirm" class="field-label">Confirme a senha</label>
+      <div class="field pr-1.5">
+        <input
+          id="signup-confirm"
+          :type="typeInputConfirmPassword"
+          autocomplete="new-password"
+          placeholder="Repita a senha"
+          v-model.lazy="confirmPassword"
+        />
+            <button
+              type="button"
+              class="pressable flex h-10 w-10 items-center justify-center rounded-[10px] text-muted hover:bg-canvas"
+              :aria-label="typeInputConfirmPassword === 'password' ? 'Mostrar senha' : 'Ocultar senha'"
+              @click="typeInputConfirmPassword = typeInputConfirmPassword === 'password' ? 'text' : 'password'"
+            >
+              <i
+                :class="['bi text-lg', typeInputConfirmPassword === 'password' ? 'bi-eye' : 'bi-eye-slash']"
+                aria-hidden="true"
+              ></i>
+            </button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="signup-birth" class="field-label">Data de nascimento</label>
+      <div class="field">
+        <input
+          id="signup-birth"
+          type="text"
+          inputmode="numeric"
+          placeholder="dd/mm/aaaa"
+          v-mask="'##/##/####'"
+          v-model="birthOfDate"
+        />
+      </div>
+    </div>
+
+    <span v-if="disabledSendBtn" class="text-[13px] text-muted"
+      >Preencha todos os campos para criar a conta.</span
+    >
+
+    <button
+      type="submit"
+      class="btn-primary mt-2 h-[52px] rounded-[14px] text-base"
+      :disabled="disabledSendBtn || loading"
+    >
+      <Spinner v-if="loading" size="h-5 w-5" />
+      <span v-else>Criar conta</span>
+    </button>
   </form>
 </template>
 
@@ -265,15 +244,3 @@ const resetForm = () => {
   birthOfDate.value = "";
 };
 </script>
-
-<style scoped>
-.v-enter-active,
-.v-leave-active {
-  transition: opacity 0.5s ease;
-}
-
-.v-enter-from,
-.v-leave-to {
-  opacity: 0;
-}
-</style>

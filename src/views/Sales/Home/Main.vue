@@ -1,153 +1,186 @@
 <template>
-  <section class="container mt-3">
+  <div>
     <BaseHome
       title="Vendas"
-      icon="bi-basket"
-      placeholder="Busque pelo nome do cliente ou descrição do produto"
+      :subtitle="subtitle"
+      placeholder="Buscar por cliente ou produto"
+      newLabel="Nova venda"
       :newItem="addNewSale"
       :searchItem="getClientOrProductByName"
       @resetGet="getSales"
     >
-      <template v-slot:lista>
-        <SkeletonLoading v-if="isLoading" :heightCard="'h-8'" />
-        <div
-          v-else-if="sales.length == 0"
-          class="w-full bg-white p-2 mb-3 flex justify-center items-center"
-        >
-          <i class="bi bi-x-circle"></i> Nenhuma venda cadastrado
+      <template v-slot:filters>
+        <div v-if="user.email" class="segmented" role="group" aria-label="Filtrar vendas">
+          <button type="button" :aria-pressed="!onlyMine" @click="onlyMine = false">
+            Todas
+          </button>
+          <button type="button" :aria-pressed="onlyMine" @click="onlyMine = true">
+            Minhas
+          </button>
         </div>
+      </template>
 
-        <div
-          v-else
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-5"
-        >
-          <div
-            v-for="sale in sales"
-            :key="sale.id"
-            class="rounded-md bg-white flex flex-col justify-between shadow-xl"
+      <template v-slot:lista>
+        <SkeletonLoading v-if="isLoading" variant="rows" :rows="8" />
+
+        <div v-else class="card overflow-x-auto">
+          <table
+            v-if="visibleSales.length > 0"
+            class="w-full min-w-[760px] border-collapse text-sm"
           >
-            <div
-              class="w-full h-14 truncate flex items-center justify-center cursor-pointer rounded-t-md bg-gray-300"
-            >
-              <i
-                class="bi bi-basket-fill w-12 flex justify-center items-center text-gray-100 text-2xl border-2 p-2 rounded-full"
-              ></i>
-            </div>
-
-            <div
-              class="grid grid-cols-2 divide-x divide-slate-300 rounded-b-md"
-            >
-              <button
-                type="button"
-                class="bg-slate-100 p-2 rounded-bl-md"
-                @click="updateSale(sale.id)"
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-[0.04em] text-muted">
+                <th scope="col" class="px-[22px] py-4 font-semibold">Cliente</th>
+                <th scope="col" class="px-3 py-4 font-semibold">Produto</th>
+                <th scope="col" class="px-3 py-4 text-right font-semibold">Qtd.</th>
+                <th scope="col" class="px-3 py-4 text-right font-semibold">Unitário</th>
+                <th scope="col" class="px-3 py-4 text-right font-semibold">Total</th>
+                <th scope="col" class="px-3 py-4 font-semibold">Responsável</th>
+                <th scope="col" class="px-[22px] py-4"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="sale in visibleSales"
+                :key="sale.id"
+                class="border-t border-hairline transition-colors hover:bg-[#FAFAFB]"
               >
-                <i class="bi bi-pencil-square text-yellow-400"></i>
-              </button>
-              <button
-                type="button"
-                class="bg-slate-100 rounded-br-md"
-                @click="deleteSale(sale.id)"
-              >
-                <i class="bi bi-trash text-red-600"></i>
-              </button>
-            </div>
+                <td class="px-[22px] py-3">
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="flex h-[34px] w-[34px] flex-shrink-0 items-center justify-center rounded-full bg-canvas text-xs font-semibold"
+                      aria-hidden="true"
+                      >{{ initialsOf(sale.client?.name) }}</span
+                    >
+                    <span class="font-semibold">{{ sale.client?.name || "—" }}</span>
+                  </div>
+                </td>
+                <td class="px-3 py-3">{{ sale.product?.description }}</td>
+                <td class="px-3 py-3 text-right tabular-nums">{{ sale.productQuantity }}</td>
+                <td class="px-3 py-3 text-right tabular-nums text-muted">
+                  {{ formatMoneyPtBr(sale.product?.unitaryValue ?? 0) }}
+                </td>
+                <td class="px-3 py-3 text-right font-semibold tabular-nums">
+                  {{ formatMoneyPtBr(sale.valueSale ?? 0) }}
+                </td>
+                <td class="px-3 py-3">
+                  <span
+                    v-if="isMine(sale)"
+                    class="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-dark"
+                    >Você</span
+                  >
+                  <span v-else class="text-[13px] text-muted">{{
+                    sale.userName || "Sem responsável"
+                  }}</span>
+                </td>
+                <td class="px-[22px] py-3">
+                  <div class="flex justify-end gap-1">
+                    <button
+                      type="button"
+                      class="btn-icon"
+                      aria-label="Editar venda"
+                      title="Editar"
+                      @click="updateSale(sale.id)"
+                      :disabled="validateMySale(sale.userName)"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-icon-danger"
+                      aria-label="Excluir venda"
+                      title="Excluir"
+                      @click="deleteSale(sale.id)"
+                      :disabled="validateMySale(sale.userName)"
+                    >
+                      <i class="bi bi-trash3" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div
+            v-else
+            class="flex flex-col items-center gap-2 px-[22px] py-12 text-center"
+          >
+            <span class="text-headline">Nenhuma venda encontrada</span>
+            <span class="text-sm text-muted">{{
+              onlyMine
+                ? "Você ainda não registrou vendas nesta página."
+                : "Registre a primeira venda ou tente outra busca."
+            }}</span>
           </div>
 
-          <div>
-            <div>
-              <span class="text-sm text-slate-500">Produto: </span>
-              <span>
-                {{ sale.product.description }}
-              </span>
-            </div>
-            <div>
-              <span class="text-sm text-slate-500">Quantidade: </span>
-              <span>{{ sale.productQuantity }}</span>
-            </div>
-          </div>
-
-          <div class="text-start">
-            <div>
-              <span class="text-sm text-slate-500">Unidade: </span>
-              <span class="fs-5">
-                {{ formatMoneyPtBr(sale.product.unitaryValue) }}
-              </span>
-            </div>
-            <div>
-              <span class="text-sm text-slate-500"> Total: </span>
-              <span class="fs-5">
-                {{ formatMoneyPtBr(sale.valueSale) }}
-              </span>
-            </div>
-          </div>
-
-          <div class="text-start">
-            <div>
-              <span class="text-sm text-slate-500">Responsável: </span>
-              <span class="fs-5">
-                  {{ sale.userName || "Nenhum cadastrado" }}
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="button"
-              class="text-yellow-500 p-1 border border-yellow-500 rounded-md me-2" 
-              @click="updateSale(sale.id)"
-              :disabled="validateMySale(sale.userName)"
-            >
-              <i class="bi bi-pencil-square"></i>
-            </button>
-            <button
-              type="button"
-              class="text-red-600 me-2 border p-1 border-red-600 rounded-md"
-              @click="deleteSale(sale.id)"
-              :disabled="validateMySale(sale.userName)"
-            >
-              <i class="bi bi-trash"></i>
-            </button>
+          <div
+            v-if="totalPages > 1 && visibleSales.length > 0"
+            class="border-t border-hairline px-[22px] py-3.5"
+          >
+            <Pagination
+              :pageNumber="pageNumber"
+              :totalPages="totalPages"
+              :totalItems="totalItems"
+              @changePageNumber="pageNumber = $event"
+              @changePageSize="pageSize = $event"
+            />
           </div>
         </div>
       </template>
     </BaseHome>
 
-    <Pagination
-      v-if="sales.length > 0 && totalPages > 1"
-      :pageNumber="pageNumber"
-      :totalPages="totalPages"
-      :totalItems="totalItems"
-      @changePageNumber="pageNumber = $event"
-      @changePageSize="pageSize = $event"
-    />
-  </section>
+    <router-view v-slot="{ Component }">
+      <Transition name="sheet">
+        <component :is="Component" />
+      </Transition>
+    </router-view>
+  </div>
 </template>
 
 <script setup>
 import BaseHome from "@/components/BaseHome/Main.vue";
 import api from "@/services/Api.js";
 import { onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
-import Swal from "sweetalert2";
+import { useRoute, useRouter } from "vue-router";
 import { formatMoneyPtBr } from "@/services/Helper";
 import Pagination from "@/components/Pagination/Main.vue";
 import { authUser } from "@/store/authStore";
 import { computed } from "vue";
 import SkeletonLoading from "@/components/SkeletonLoading/Main.vue";
 import toast from "@/services/Toast";
+import { confirmDelete } from "@/services/Confirm";
 
 const auth = authUser();
 
 const router = useRouter();
+const route = useRoute();
 const sales = ref([]);
 const totalItems = ref(0);
 const totalPages = ref(0);
 const pageNumber = ref(1);
 const pageSize = ref(10);
 const isLoading = ref(false);
+const onlyMine = ref(false);
 
 const user = computed(() => auth.getUser);
+
+const isMine = (sale) => !!user.value.email && sale.userName === user.value.email;
+
+const visibleSales = computed(() =>
+  onlyMine.value ? sales.value.filter(isMine) : sales.value
+);
+
+const subtitle = computed(() => {
+  if (isLoading.value) return "Carregando…";
+  if (!totalItems.value) return "";
+  return `${totalItems.value} ${totalItems.value === 1 ? "venda registrada" : "vendas registradas"}`;
+});
+
+const initialsOf = (name = "") => {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
+};
 
 onMounted(() => {
   getSales();
@@ -161,6 +194,14 @@ watch(pageSize, () => {
   pageNumber.value = 1;
   getSales();
 });
+
+// Sheet closed after saving: refresh the list behind it.
+watch(
+  () => route.name,
+  (newName, oldName) => {
+    if (newName === "homeSales" && oldName === "formSales") getSales();
+  }
+);
 
 const getClientOrProductByName = async (nameOrdescription) => {
   if (!nameOrdescription) return;
@@ -206,23 +247,15 @@ const updateSale = (idUpdate) => {
 };
 
 const deleteSale = async (id) => {
-  Swal.fire({
-    title: "Deletar venda",
-    text: "Deseja realmente apagar essa venda?",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#34d399",
-    cancelButtonColor: "#0f172a",
-    confirmButtonText: "Sim",
-    cancelButtonText: "Não",
-  }).then(async (result) => {
-    if (result.isConfirmed) {
-      await api.delete(`/sales/${id}`);
+  const confirmed = await confirmDelete(
+    "Excluir venda?",
+    "Essa venda será apagada e não poderá ser recuperada."
+  );
+  if (!confirmed) return;
 
-      toast.success("Venda apagada com sucesso!");
-      getSales();
-    }
-  });
+  await api.delete(`/sales/${id}`);
+  toast.success("Venda apagada.");
+  getSales();
 };
 
 const validateMySale = (userName) => {
@@ -230,4 +263,5 @@ const validateMySale = (userName) => {
 
   return false;
 };
+
 </script>

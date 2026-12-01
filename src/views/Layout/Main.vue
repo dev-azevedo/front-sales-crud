@@ -1,7 +1,7 @@
 <template>
-  <section class="flex flex-col lg:flex-row h-screen">
-    <Menu class="w-full lg:w-2/12"></Menu>
-    <div id="base" class="w-full lg:w-10/12 bg-slate-100 overflow-auto pb-10">
+  <section class="flex h-screen flex-col bg-canvas lg:flex-row">
+    <Menu />
+    <div id="base" class="min-w-0 flex-grow overflow-auto pb-28 lg:pb-16">
       <router-view />
     </div>
   </section>
@@ -9,18 +9,21 @@
 
 <script setup>
 import Menu from "@/components/Menu/Main.vue";
-import { computed } from "vue";
 import { watch } from "vue";
 import { useRoute } from "vue-router";
 import { salesCrudStore } from "@/store/SalesCrudStore.js";
 
 const route = useRoute();
-const fullPath = computed(() => route.fullPath);
 const store = salesCrudStore();
 
-watch(fullPath, () => {
-  store.resetScroll();
-});
-</script>
+// Opening or closing a form sheet keeps the list where it was.
+const isSheet = (path) => path.includes("/formulario");
 
-<style lang="scss" scoped></style>
+watch(
+  () => route.path,
+  (newPath, oldPath) => {
+    if (isSheet(newPath) || isSheet(oldPath || "")) return;
+    store.resetScroll();
+  }
+);
+</script>

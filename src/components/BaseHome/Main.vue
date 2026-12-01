@@ -1,51 +1,50 @@
 <template>
   <section
-    class="mt-5 font-medium"
-    data-aos="fade-up"
-    data-aos-offset="200"
-    data-aos-easing="ease-in-out"
+    class="mx-auto flex w-full max-w-[1240px] flex-col gap-6 px-4 pt-6 sm:px-8 lg:px-12 lg:pt-10"
   >
-    <div
-      class="w-full mt-5 text-start flex flex-col lg:flex-row lg:justify-between lg:items-center px-10 gap-2"
-    >
-      <h1 class="w-full lg:w-1/3 text-2xl font-semibold text-slate-900">
-        <i :class="['bi', props.icon]"></i> {{ props.title }}
-      </h1>
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex flex-col gap-1.5">
+        <h1 class="text-large-title">{{ props.title }}</h1>
+        <span v-if="props.subtitle" class="text-[15px] text-muted">{{
+          props.subtitle
+        }}</span>
+      </div>
 
-      <div class="w-full flex-col lg:flex-row lg:w-2/3 flex items-center justify-end gap-1">
+      <button type="button" class="btn-primary" @click="props.newItem()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        {{ props.newLabel || "Novo" }}
+      </button>
+    </header>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <label
+        class="field h-11 flex-[1_1_320px] rounded-control border-line pr-2"
+      >
+        <i class="bi bi-search text-sm text-muted" aria-hidden="true"></i>
         <input
-          type="text"
-          class="border w-full lg:w-3/4 p-2 rounded-md outline-none focus:border-b-emerald-400"
+          type="search"
+          class="!text-sm"
           :placeholder="placeholder"
+          :aria-label="placeholder"
           v-model="search"
           @keyup.enter="search && searchItem(search)"
+          @keyup.esc="search = ''"
         />
-        <div class="flex items-center justify-end w-full lg:w-auto gap-1 mx-1">
-          <button
-            type="button"
-            class="bg-red-500 w-1/2 lg:w-auto p-2 rounded-md text-white hover:opacity-50 ease duration-300"
-            v-show="search.length >= 2"
-            @click="search = ''"
-          >
-             <i class="bi bi-trash"></i>
-          </button>
+        <button
+          v-show="search.length > 0"
+          type="button"
+          class="pressable flex h-7 w-7 items-center justify-center rounded-full bg-line text-ink"
+          aria-label="Limpar busca"
+          @click="search = ''"
+        >
+          <i class="bi bi-x-lg text-[11px]" aria-hidden="true"></i>
+        </button>
+      </label>
 
-          <button
-            class="bg-slate-900 w-1/2 lg:w-auto text-white p-2 rounded-md hover:opacity-50 ease duration-300"
-            @click="newItem()"
-            title="Cadastrar"
-          >
-            <i class="bi bi-plus-square"></i>
-          </button>
-        </div>
-      </div>
+      <slot name="filters"></slot>
     </div>
 
-    <hr class="border-b mt-5 w-fill" />
-
-    <div class="px-10 flex-col justify-center mt-10">
-      <slot name="lista"></slot>
-    </div>
+    <slot name="lista"></slot>
   </section>
 </template>
 
@@ -54,8 +53,10 @@ import { defineProps, defineEmits, ref, watch } from "vue";
 
 const props = defineProps([
   "title",
+  "subtitle",
   "placeholder",
   "newItem",
+  "newLabel",
   "searchItem",
   "icon",
 ]);
@@ -68,5 +69,3 @@ watch(search, (newValue) => {
   if (newValue.length >= 2) return props.searchItem(newValue);
 });
 </script>
-
-<style scoped></style>

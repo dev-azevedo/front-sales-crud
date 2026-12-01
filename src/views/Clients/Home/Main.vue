@@ -1,132 +1,130 @@
 <template>
-  <section class="container mt-3">
+  <div>
     <BaseHome
       title="Clientes"
-      icon="bi-people"
-      placeholder="Busque pelo nome do cliente"
+      :subtitle="subtitle"
+      placeholder="Buscar pelo nome do cliente"
+      newLabel="Novo cliente"
       :newItem="addNewClient"
       :searchItem="getClientByName"
       @resetGet="getClients"
     >
       <template v-slot:lista>
-        <SkeletonLoading v-if="isLoading" :heightCard="'h-56'" />
-        <div
-          v-else-if="clients.length == 0"
-          class="w-full bg-white p-2 mb-3 flex justify-center items-center"
-        >
-          <i class="bi bi-x-circle"></i> Nenhum cliente cadastrado
-        </div>
+        <SkeletonLoading v-if="isLoading" variant="rows" :rows="8" />
 
         <div
-          v-else
-          data-aos="fade-up"
-          data-aos-easing="ease-in-out"
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-5"
+          v-else-if="clients.length == 0"
+          class="card flex flex-col items-center gap-2 px-[22px] py-12 text-center"
         >
-          <div
-            v-for="client in clients"
-            :key="client.id"
-            class="rounded-md bg-white flex flex-col justify-between shadow-xl"
+          <span class="text-headline">Nenhum cliente encontrado</span>
+          <span class="text-sm text-muted"
+            >Cadastre o primeiro cliente ou tente outra busca.</span
           >
-            <div
-              class="w-full h-56 truncate flex items-center justify-center rounded-t-md"
+        </div>
+
+        <div v-else class="flex flex-col gap-4">
+          <ul class="card overflow-hidden">
+            <li
+              v-for="client in clients"
+              :key="client.id"
+              class="flex items-center gap-3.5 border-t border-hairline px-4 py-3 first:border-t-0 sm:px-[22px]"
             >
               <img
                 v-if="client.pathImage"
                 :src="client.pathImage"
-                alt="quebrou"
-                class="bg-center h-56 bg-gray-300 w-full"
+                :alt="`Foto de ${client.name}`"
+                class="h-10 w-10 flex-shrink-0 rounded-full bg-canvas object-cover"
               />
-
-              <div
+              <span
                 v-else
-                class="flex justify-center items-center w-full h-56 bg-gray-300"
+                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-canvas text-[13px] font-semibold"
+                aria-hidden="true"
+                >{{ initialsOf(client.name) }}</span
               >
-                <i class="bi bi-people text-6xl text-gray-100 m-16"></i>
-              </div>
-            </div>
 
-            <div
-              v-show="token"
-              class="grid grid-cols-3 -mt- divide-x divide-slate-300"
-            >
-              <button
-                type="button"
-                class="bg-slate-100"
-                @click="addNewSale(client.id)"
-              >
-                <i class="bi bi-basket text-emerald-400"></i>
-              </button>
-              <button
-                type="button"
-                class="bg-slate-100 p-2"
-                @click="updateClient(client.id)"
-              >
-                <i class="bi bi-pencil-square text-yellow-400"></i>
-              </button>
-              <button
-                type="button"
-                class="bg-slate-100"
-                @click="deleteClient(client.id)"
-              >
-                <i class="bi bi-trash text-red-600"></i>
-              </button>
-            </div>
-
-            <div class="flex flex-col mt-5 justify-start items-start px-5">
-              <div
-                class="truncate cursor-pointer flex justify-center"
-                :title="client.name"
-              >
-                <span class="text-lg text-center truncate">
-                  {{ client.name }}
-                </span>
-              </div>
-              <div
-                class="truncate cursor-pointer flex justify-center"
-                :title="client.email"
-              >
-                <span class="text-sm text-center text-slate-500">
-                  {{ client.email || "Email não cadastrado" }}
+              <div class="flex min-w-0 flex-grow flex-col gap-0.5">
+                <span class="truncate text-sm font-semibold" :title="client.name">{{
+                  client.name
+                }}</span>
+                <span class="truncate text-[13px] text-muted">
+                  {{ client.email || "E-mail não cadastrado"
+                  }}<template v-if="client.city"> · {{ client.city }}</template>
                 </span>
               </div>
 
-              <div class="mb-3 items-center flex justify-center">
-                <span class="text-sm text-slate-500">{{ client.city }}</span>
+              <div v-if="token" class="flex flex-shrink-0 gap-1">
+                <button
+                  type="button"
+                  class="pressable hidden h-9 items-center gap-1.5 rounded-[9px] bg-brand-soft px-3 text-[13px] font-semibold text-brand-dark hover:bg-[#D5EDE2] sm:inline-flex"
+                  @click="addNewSale(client.id)"
+                >
+                  <i class="bi bi-bag-plus" aria-hidden="true"></i>
+                  Vender
+                </button>
+                <button
+                  type="button"
+                  class="btn-icon sm:hidden"
+                  aria-label="Nova venda para este cliente"
+                  @click="addNewSale(client.id)"
+                >
+                  <i class="bi bi-bag-plus" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn-icon"
+                  aria-label="Editar cliente"
+                  title="Editar"
+                  @click="updateClient(client.id)"
+                >
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn-icon-danger"
+                  aria-label="Excluir cliente"
+                  title="Excluir"
+                  @click="deleteClient(client.id)"
+                >
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
               </div>
-            </div>
-          </div>
+            </li>
+          </ul>
+
+          <Pagination
+            v-if="totalPages > 1"
+            :pageNumber="pageNumber"
+            :totalPages="totalPages"
+            :totalItems="totalItems"
+            @changePageNumber="pageNumber = $event"
+            @changePageSize="pageSize = $event"
+          />
         </div>
       </template>
     </BaseHome>
 
-    <Pagination
-      @click="store.resetScroll()"
-      v-if="clients.length > 0 && totalPages > 1"
-      :pageNumber="pageNumber"
-      :totalPages="totalPages"
-      :totalItems="totalItems"
-      @changePageNumber="pageNumber = $event"
-      @changePageSize="pageSize = $event"
-    />
-  </section>
+    <router-view v-slot="{ Component }">
+      <Transition name="sheet">
+        <component :is="Component" />
+      </Transition>
+    </router-view>
+  </div>
 </template>
 
 <script setup>
 import BaseHome from "@/components/BaseHome/Main.vue";
 import api from "@/services/Api.js";
 import { onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
-import Swal from "sweetalert2";
+import { useRoute, useRouter } from "vue-router";
+import { confirmDelete } from "@/services/Confirm";
 import Pagination from "@/components/Pagination/Main.vue";
 import SkeletonLoading from "@/components/SkeletonLoading/Main.vue";
 import toast from "@/services/Toast";
-import { salesCrudStore } from "@/store/SalesCrudStore.js";
 import { authUser } from "@/store/authStore";
 import { computed } from "vue";
 
 const router = useRouter();
-const store = salesCrudStore();
+const route = useRoute();
 const authStore = authUser();
 
 const clients = ref([]);
@@ -137,6 +135,26 @@ const pageSize = ref(12);
 const isLoading = ref(false);
 
 const token = computed(() => authStore.getToken);
+
+const subtitle = computed(() => {
+  if (isLoading.value) return "Carregando…";
+  if (!totalItems.value) return "";
+  return `${totalItems.value} ${totalItems.value === 1 ? "cliente cadastrado" : "clientes cadastrados"}`;
+});
+
+// Sheet closed after saving: refresh the list behind it.
+watch(
+  () => route.name,
+  (newName, oldName) => {
+    if (newName === "homeClients" && oldName === "formClients") getClients();
+  }
+);
+
+const initialsOf = (name = "") => {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
+};
 
 onMounted(() => {
   getClients();
@@ -205,23 +223,15 @@ const updateClient = (idUpdate) => {
 };
 
 const deleteClient = async (id) => {
-  Swal.fire({
-    title: "Deletar cliente",
-    text: "Deseja realmente apagar esse cliente?",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#34d399",
-    cancelButtonColor: "#0f172a",
-    confirmButtonText: "Sim",
-    cancelButtonText: "Não",
-  }).then(async (result) => {
-    if (result.isConfirmed) {
-      await api.delete(`/clients/${id}`);
+  const confirmed = await confirmDelete(
+    "Excluir cliente?",
+    "O cliente será apagado e não poderá ser recuperado."
+  );
+  if (!confirmed) return;
 
-      toast.success("Cliente apagado com sucesso!");
-      getClients();
-    }
-  });
+  await api.delete(`/clients/${id}`);
+  toast.success("Cliente apagado.");
+  getClients();
 };
 
 const addNewSale = (clientId) => {

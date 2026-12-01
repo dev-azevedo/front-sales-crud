@@ -1,52 +1,53 @@
 <template>
-  <section class="w-full flex justify-center lg:items-center lg:h-screen">
+  <section>
     <BaseForm
       :title="titlePage"
       :register="registerProduct"
       :update="updateProduct"
       :disabledSendBtn="disabledSendBtn"
       :loadingRequest="isLoading"
-      :icon="'bi-box-seam'"
+      :hint="missingText"
     >
       <template v-slot:form>
-        <div class="flex flex-col justify-start items-start">
-          <label for="" class="text-start">Descrição</label>
-          <input
-            type="text"
-            class="input-text"
-            placeholder="Informe a descrição do produto"
-            v-model="description"
-            :disabled="isLoading"
-          />
-        </div>
-
-        <div class="flex flex-col justify-start items-start mt-5">
-          <label for="" class="text-start">Valor</label>
-          <input
-            type="text"
-            class="input-text"
-            placeholder="Informe o valor do produto"
-            v-model.lazy="unitaryValue"
-            :disabled="isLoading"
-            v-money="money"
-          />
-        </div>
-
-        <section class="mt-5">
-          <div
-            class="intro-y flex flex-col sm:flex-row items-center pb-2 border-b border-slate-200/60 dark:border-darkmode-400"
-          >
-            <h2 class="">Importe a imagem do produto</h2>
-          </div>
-          <div>
-            <Dropzone
-              titleDropzone="Arraste ou clique aqui para importar imagem do produto"
-              :files="listFilesUpload"
-              @onFileUpload="($event) => (listFilesUpload = $event)"
-              :isLoading="isLoading"
+        <div class="flex flex-col gap-2">
+          <label for="product-description" class="field-label">Descrição</label>
+          <div class="field">
+            <input
+              id="product-description"
+              type="text"
+              autocomplete="off"
+              placeholder="Ex.: Café torrado 500 g"
+              v-model="description"
+              :disabled="isLoading"
             />
           </div>
-        </section>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="product-value" class="field-label">Valor unitário</label>
+          <div class="field">
+            <input
+              id="product-value"
+              type="text"
+              inputmode="decimal"
+              placeholder="R$ 0,00"
+              class="tabular-nums"
+              v-model.lazy="unitaryValue"
+              :disabled="isLoading"
+              v-money="money"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span class="field-label">Imagem</span>
+          <Dropzone
+            titleDropzone="Arraste uma imagem ou clique para escolher"
+            :files="listFilesUpload"
+            @onFileUpload="($event) => (listFilesUpload = $event)"
+            :isLoading="isLoading"
+          />
+        </div>
       </template>
     </BaseForm>
   </section>
@@ -89,8 +90,14 @@ const disabledSendBtn = computed(
 );
 
 const titlePage = computed(() =>
-  idUpdate.value ? "Editar produto" : "Cadastrar novo produto"
+  idUpdate.value ? "Editar produto" : "Novo produto"
 );
+
+const missingText = computed(() => {
+  if (!description.value) return "Informe a descrição do produto.";
+  if (!unitaryValue.value) return "Informe o valor do produto.";
+  return "";
+});
 
 onMounted(() => {
   if (idUpdate.value) {

@@ -1,17 +1,19 @@
 <template>
-    <div class="animate-spin border-4 border-t-slate-800/75  rounded-full" :class="size"></div>
+  <span
+    class="inline-block animate-spin rounded-full border-2 border-current border-t-transparent"
+    :class="size"
+    role="status"
+    aria-label="Carregando"
+  ></span>
 </template>
 
 <script setup>
-import { computed,defineProps } from 'vue';
+import { defineProps } from "vue";
 
-
-const props = defineProps({
-    size: {
-        type: String,
-        default: 'h-6 w-6'
-    }
+defineProps({
+  size: {
+    type: String,
+    default: "h-6 w-6",
+  },
 });
-
-const size = computed(() => props.size)
 </script>

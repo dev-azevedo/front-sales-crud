@@ -1,52 +1,65 @@
 <template>
-  <section class="w-full flex justify-center lg:items-center lg:h-screen">
+  <section>
     <BaseForm
       :title="titlePage"
       :register="registerClient"
       :update="updateClient"
       :disabledSendBtn="disabledSendBtn"
       :loadingRequest="isLoading"
+      :hint="missingText"
     >
       <template v-slot:form>
-        <div class="flex flex-col justify-start items-start">
-          <label for="" class="test-start">Nome</label>
-          <input
-            type="text"
-            class="input-text"
-            placeholder="Informe o nome do cliente"
-            v-model="name"
-            :disabled="isLoading"
-          />
+        <div class="flex flex-col gap-2">
+          <label for="client-name" class="field-label">Nome</label>
+          <div class="field">
+            <input
+              id="client-name"
+              type="text"
+              autocomplete="off"
+              placeholder="Nome do cliente"
+              v-model="name"
+              :disabled="isLoading"
+            />
+          </div>
         </div>
 
-        <div class="flex flex-col justify-start items-start mt-5">
-          <label for="" class="test-start">Email</label>
-          <input
-            type="text"
-            class="input-text"
-            placeholder="Informe seu email"
-            v-model="email"
-            :disabled="isLoading"
-          />
+        <div class="flex flex-col gap-2">
+          <label for="client-email" class="field-label">E-mail</label>
+          <div class="field">
+            <input
+              id="client-email"
+              type="email"
+              autocomplete="off"
+              placeholder="cliente@empresa.com"
+              v-model="email"
+              :disabled="isLoading"
+            />
+          </div>
         </div>
 
-        <div class="flex flex-col justify-start items-start mt-5">
-          <label for="" class="test-start">Cidade</label>
-          <input
-            type="text"
-            class="input-text"
-            placeholder="Informe a cidade"
-            v-model="city"
-            :disabled="isLoading"
-          />
+        <div class="flex flex-col gap-2">
+          <label for="client-city" class="field-label">Cidade</label>
+          <div class="field">
+            <input
+              id="client-city"
+              type="text"
+              autocomplete="off"
+              placeholder="Cidade do cliente"
+              v-model="city"
+              :disabled="isLoading"
+            />
+          </div>
         </div>
 
-        <Dropzone
-          titleDropzone="Arraste ou clique aqui para importar imagem do produto"
-          :files="listFilesUpload"
-          @onFileUpload="($event) => (listFilesUpload = $event)"
-          :isLoading="isLoading"
-        />
+        <div class="flex flex-col gap-2">
+          <span class="field-label">Foto</span>
+          <Dropzone
+            titleDropzone="Arraste uma imagem ou clique para escolher"
+            :files="listFilesUpload"
+            @onFileUpload="($event) => (listFilesUpload = $event)"
+            :isLoading="isLoading"
+          />
+        </div>
       </template>
     </BaseForm>
   </section>
@@ -72,15 +85,22 @@ const city = ref("");
 const listFilesUpload = ref([]);
 
 onMounted(() => {
-  if (idUpdate.value != "novo") {
+  if (idUpdate.value) {
     getClientBy();
   }
 });
 
 const disabledSendBtn = computed(() => name.value == "" || city.value == "" || email.value == "");
 const titlePage = computed(() =>
-  idUpdate.value ? "Editar cliente" : "Cadastrar novo cliente"
+  idUpdate.value ? "Editar cliente" : "Novo cliente"
 );
+
+const missingText = computed(() => {
+  if (!name.value) return "Informe o nome do cliente.";
+  if (!email.value) return "Informe o e-mail do cliente.";
+  if (!city.value) return "Informe a cidade do cliente.";
+  return "";
+});
 
 const registerClient = async () => {
   try {

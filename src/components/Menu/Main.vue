@@ -1,198 +1,160 @@
 <template>
-  <nav class="bg-slate-900 flex flex-col items-center justify-between">
-    <div class="flex flex-col items-center w-full h-full">
-      <div
-        class="bg-emerald-400 w-full h-16 lg:h-48 flex justify-between lg:justify-center items-center px-10"
-      >
+  <!-- Desktop: translucent sidebar -->
+  <nav
+    aria-label="Principal"
+    class="material hidden w-[260px] flex-shrink-0 flex-col gap-7 border-r border-line px-4 py-6 lg:flex"
+  >
+    <router-link to="/" class="px-2" aria-label="Balcão, ir para o painel">
+      <BrandMark />
+    </router-link>
+
+    <ul class="flex flex-col gap-0.5">
+      <li v-for="item in items" :key="item.to">
         <router-link
-          data-aos="zoom-in"
-          data-aos-offset="200"
-          data-aos-duration="500"
-          data-aos-easing="ease-in-out"
-          @click="showMenuMobile = false"
-          to="/"
-          class="text-slate-900 spicy-rice-regular text-4xl 2xl:text-6xl lg:w-full flex items-center justify-center"
-          >SalesCrud</router-link
+          :to="item.to"
+          v-slot="{ href, navigate, isActive, isExactActive }"
+          custom
         >
+          <a
+            :href="href"
+            @click="navigate"
+            :aria-current="isCurrent(item, isActive, isExactActive) ? 'page' : null"
+            class="pressable flex min-h-[40px] items-center gap-3 rounded-[10px] px-3 text-sm"
+            :class="
+              isCurrent(item, isActive, isExactActive)
+                ? 'bg-brand-soft font-semibold text-brand-dark'
+                : 'font-medium text-ink hover:bg-black/[0.04]'
+            "
+          >
+            <i :class="['bi text-[17px]', item.icon]" aria-hidden="true"></i>
+            {{ item.label }}
+          </a>
+        </router-link>
+      </li>
+    </ul>
 
-        <button class="lg:hidden" @click="showMenuMobile = !showMenuMobile">
-          <i class="bi bi-list text-2xl"></i>
-        </button>
-      </div>
+    <div class="flex-grow"></div>
 
-      <div
-        class="lg:flex flex-col items-center justify-between w-full h-full"
-        :class="{ hidden: !showMenuMobile }"
+    <div
+      v-if="token"
+      class="flex items-center gap-2.5 rounded-control border border-line bg-white p-2.5"
+    >
+      <span
+        class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-semibold text-white"
+        aria-hidden="true"
+        >{{ initials }}</span
       >
-        <ul class="text-white mt-10 text-lg w-full px-2">
-          <li
-            class="pt-5"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-            v-show="userFullName"
-          >
-            <span class="text-white pl-5"> Olá, {{ userFullName }} </span>
-          </li>
-          <li v-show="userFullName" class="pt-5 border-b border-slate-700"></li>
-          <li
-            class="pt-5"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-          >
-            <router-link
-              @click="showMenuMobile = false"
-              to="/"
-              exactActiveClass="text-emerald-400 font-bold ml-5"
-              class="pl-5 hover:opacity-50 transition-all ease duration-300"
-              ><i class="bi bi-columns-gap"></i> Dashboard</router-link
-            >
-          </li>
-          <li
-            class="pt-5"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-          >
-            <router-link
-              @click="showMenuMobile = false"
-              to="/vendas"
-              activeClass="text-emerald-400 font-bold ml-5"
-              class="pl-5 hover:opacity-50 transition-all ease duration-300"
-              ><i class="bi bi-basket"></i> Vendas</router-link
-            >
-          </li>
-          <li
-            class="pt-5"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-          >
-            <router-link
-              @click="showMenuMobile = false"
-              to="/clientes"
-              activeClass="text-emerald-600 font-bold ml-5"
-              class="pl-5 hover:opacity-50 transition-all ease duration-300"
-              ><i class="bi bi-people"></i> Clientes</router-link
-            >
-          </li>
-          <li
-            class="pt-5"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-          >
-            <router-link
-              @click="showMenuMobile = false"
-              to="/produtos"
-              activeClass="text-emerald-600 font-bold ml-5"
-              class="pl-5 hover:opacity-50 transition-all ease duration-300"
-              ><i class="bi bi-box-seam"></i> Produtos</router-link
-            >
-          </li>
-          <li class="pt-5 border-b border-slate-700"></li>
-          <li
-            class="pt-5"
-            v-show="token"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-          >
-            <router-link
-              @click="showMenuMobile = false"
-              to="/perfil"
-              activeClass="text-emerald-600 font-bold ml-5"
-              class="pl-5 hover:opacity-50 transition-all ease duration-300"
-              ><i class="bi bi-person-circle"></i> Perfil</router-link
-            >
-          </li>
-          <li
-            class="pt-5"
-            data-aos="fade-right"
-            data-aos-offset="200"
-            data-aos-duration="500"
-            data-aos-easing="ease-in-out"
-          >
-            <button
-              v-if="token"
-              type="button"
-              @click="logout()"
-              class="pl-5 hover:opacity-50 transition ease duration-300"
-            >
-              <i class="bi bi-door-open-fill"></i> Sair
-            </button>
-            <button
-              v-else
-              type="button"
-              @click="router.push('/inicio')"
-              class="pl-5 hover:opacity-50 transition ease duration-300"
-            >
-              <i class="bi bi-door-closed-fill"></i> Entrar
-            </button>
-          </li>
-        </ul>
-
-        <div class="flex-col items-center justify-center gap-2 my-10">
-          <span class="text-xl text-white w-full flex justify-center"
-            >Jhonatan Azevedo</span
-          >
-          <div class="flex justify-center gap-5">
-            <a
-              href="https://www.linkedin.com/in/dev-azevedo/"
-              class="text-light fs-2"
-              target="_blank"
-            >
-              <i
-                class="bi bi-linkedin text-white text-lg hover:text-emerald-400 transition ease duration-300"
-              ></i
-            ></a>
-            <a
-              href="https://github.com/dev-azevedo"
-              class="text-light fs-2"
-              target="_blank"
-            >
-              <i
-                class="bi bi-github text-white text-lg hover:text-emerald-400 transition ease duration-300"
-              ></i
-            ></a>
-          </div>
-        </div>
+      <div class="flex min-w-0 flex-grow flex-col">
+        <span class="truncate text-[13px] font-semibold">{{ shortName }}</span>
+        <router-link to="/perfil" class="text-xs text-muted hover:text-ink"
+          >Ver perfil</router-link
+        >
       </div>
+      <button
+        type="button"
+        class="btn-icon bg-transparent text-muted"
+        aria-label="Sair"
+        title="Sair"
+        @click="logout()"
+      >
+        <i class="bi bi-box-arrow-right text-[17px]" aria-hidden="true"></i>
+      </button>
     </div>
+
+    <router-link v-else to="/inicio" class="btn-primary w-full">
+      Entrar
+    </router-link>
+  </nav>
+
+  <!-- Mobile: top bar -->
+  <header
+    class="material sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line px-4 lg:hidden"
+  >
+    <router-link to="/" aria-label="Balcão, ir para o painel">
+      <BrandMark />
+    </router-link>
+
+    <div class="flex items-center gap-2">
+      <router-link
+        v-if="token"
+        to="/perfil"
+        aria-label="Perfil"
+        class="pressable flex h-9 w-9 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white"
+        >{{ initials }}</router-link
+      >
+      <router-link v-else to="/inicio" class="btn-primary h-9 px-4">
+        Entrar
+      </router-link>
+    </div>
+  </header>
+
+  <!-- Mobile: floating tab bar -->
+  <nav
+    aria-label="Principal"
+    class="material fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 grid h-16 grid-cols-4 items-center rounded-[22px] border border-white/60 shadow-float lg:hidden"
+  >
+    <router-link
+      v-for="item in items"
+      :key="item.to"
+      :to="item.to"
+      v-slot="{ href, navigate, isActive, isExactActive }"
+      custom
+    >
+      <a
+        :href="href"
+        @click="navigate"
+        :aria-current="isCurrent(item, isActive, isExactActive) ? 'page' : null"
+        class="pressable flex flex-col items-center gap-0.5 text-[11px]"
+        :class="
+          isCurrent(item, isActive, isExactActive)
+            ? 'font-semibold text-brand'
+            : 'font-medium text-muted'
+        "
+      >
+        <i :class="['bi text-xl', item.icon]" aria-hidden="true"></i>
+        {{ item.label }}
+      </a>
+    </router-link>
   </nav>
 </template>
 
 <script setup>
 import { authUser } from "@/store/authStore";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useRouter } from "vue-router";
+import BrandMark from "@/components/BrandMark/Main.vue";
 
 const router = useRouter();
 const store = authUser();
-const userFullName = computed(() => store.getUser.fullName);
+const fullName = computed(() => store.getUser.fullName || "");
 const token = computed(() => store.getToken);
-const showMenuMobile = ref(false);
+
+const items = [
+  { to: "/", label: "Painel", icon: "bi-grid", exact: true },
+  { to: "/vendas", label: "Vendas", icon: "bi-bag" },
+  { to: "/clientes", label: "Clientes", icon: "bi-people" },
+  { to: "/produtos", label: "Produtos", icon: "bi-box-seam" },
+];
+
+const isCurrent = (item, isActive, isExactActive) =>
+  item.exact ? isExactActive : isActive;
+
+const initials = computed(() => {
+  const parts = fullName.value.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0][0];
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+  return (first + last).toUpperCase();
+});
+
+const shortName = computed(() => {
+  const parts = fullName.value.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return parts[0] || "";
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+});
 
 const logout = () => {
   store.logout();
   router.push("/");
 };
 </script>
-
-<style scoped>
-.link-redes:hover {
-  color: orange;
-  transition: 0.3s ease;
-}
-
-.text-orange {
-  color: orange !important;
-}
-</style>

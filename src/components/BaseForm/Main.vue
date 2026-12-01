@@ -1,59 +1,72 @@
 <template>
-  <section class="mt-5 font-medium w-full mx-2 lg:w-1/2 shadow-lg rounded-md bg-white">
-    <div class="px-10 text-white w-full py-5 text-start flex gap-4 flex-col lg:flex-row justify-between items-start lg:items-center bg-slate-900 rounded-t-md">
-      <h1 class="text-lg font-semibold">{{ props.title }}</h1>
+  <div class="fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/30" @click="close()"></div>
 
-      <button
-        class="bg-slate-200 text-slate-900 px-2 py-1 rounded-md hover:opacity-50 ease duration-300"
-        @click="router.back()"
-        :disabled="loadingRequest"
+    <section
+      role="dialog"
+      aria-modal="true"
+      :aria-labelledby="titleId"
+      class="sheet-panel absolute inset-x-2 bottom-2 top-10 flex flex-col overflow-hidden rounded-3xl bg-white shadow-sheet sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-4 sm:w-[480px]"
+    >
+      <header
+        class="flex items-center justify-between border-b border-hairline px-6 pb-4 pt-5"
       >
-        <i class="bi bi-arrow-left-circle me-1"></i> Voltar
-      </button>
-    </div>
-    <hr class="border-bottom border-secondary w-100" />
+        <h2 :id="titleId" class="text-title">{{ props.title }}</h2>
+        <button
+          type="button"
+          class="pressable flex h-9 w-9 items-center justify-center rounded-full bg-hairline text-ink hover:bg-line"
+          aria-label="Fechar"
+          :disabled="loadingRequest"
+          @click="close()"
+        >
+          <i class="bi bi-x-lg text-sm" aria-hidden="true"></i>
+        </button>
+      </header>
 
-    <form class="mt-5 px-10">
-      <slot name="form"></slot>
-      <hr class="border-b border-emerald-400 w-full mt-5" />
-      <div class="flex justify-between py-5">
-        <div class="text-red-500">
-          *Todos os campos são obrigatórios para cadastrar
+      <form
+        class="flex min-h-0 flex-grow flex-col"
+        @submit.prevent="submit()"
+        novalidate
+      >
+        <div class="flex flex-grow flex-col gap-5 overflow-y-auto p-6">
+          <slot name="form"></slot>
         </div>
-        <div>
-          <button
-            v-if="!idUpdate"
-            type="button"
-            class="cursor-pointer px-2 py-1 bg-emerald-400 rounded-md flex justify-center items-center gap-1"
-            @click="register"
-            :disabled="disabledSendBtn || loadingRequest"
-          >
-            <Spinner v-if="loadingRequest" :size="'h-4 w-4'" />
-            <i v-else class="bi bi-check-circle"></i>
 
-            Cadastrar
-          </button>
+        <footer
+          class="flex flex-col gap-3.5 border-t border-hairline bg-[#FAFAFB]/90 px-6 pb-6 pt-4"
+        >
+          <slot name="summary"></slot>
 
-          <button
-            v-else
-            type="button"
-            class="cursor-pointer px-2 py-1 bg-yellow-400 rounded-md flex justify-center items-center gap-1"
-            :disabled="disabledSendBtn || loadingRequest"
-            @click="update"
-          >
-            <Spinner v-if="loadingRequest" :size="'h-4 w-4'" />
-            <i v-else class="bi bi-check-circle"></i>
+          <span v-if="props.hint" class="text-[13px] text-muted">{{
+            props.hint
+          }}</span>
 
-            Atualizar
-          </button>
-        </div>
-      </div>
-    </form>
-  </section>
+          <div class="flex gap-2.5">
+            <button
+              type="button"
+              class="btn-secondary h-[50px] flex-1 rounded-[14px] text-[15px]"
+              :disabled="loadingRequest"
+              @click="close()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn-primary h-[50px] flex-[2] rounded-[14px] text-[15px]"
+              :disabled="disabledSendBtn || loadingRequest"
+            >
+              <Spinner v-if="loadingRequest" size="h-4 w-4" />
+              {{ submitLabel }}
+            </button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  </div>
 </template>
 
 <script setup>
-import { defineProps, computed } from "vue";
+import { defineProps, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import Spinner from "@/components/Spinner/Main.vue";
 
@@ -65,8 +78,39 @@ const props = defineProps([
   "update",
   "disabledSendBtn",
   "loadingRequest",
+  "hint",
+  "registerLabel",
 ]);
-const idUpdate = computed(() => route.params.id);
-</script>
 
-<style scoped></style>
+const titleId = `sheet-title-${Math.random().toString(36).slice(2, 8)}`;
+const idUpdate = computed(() => route.params.id);
+const submitLabel = computed(() =>
+  idUpdate.value ? "Salvar alterações" : props.registerLabel || "Cadastrar"
+);
+
+const submit = () => {
+  if (props.disabledSendBtn || props.loadingRequest) return;
+  return idUpdate.value ? props.update() : props.register();
+};
+
+// Close back to the list that hosts this sheet.
+const close = () => {
+  if (props.loadingRequest) return;
+  const parent = route.matched[route.matched.length - 2];
+  router.push(parent?.path || "/");
+};
+
+const onKeydown = (e) => {
+  if (e.key === "Escape") close();
+};
+
+onMounted(async () => {
+  window.addEventListener("keydown", onKeydown);
+  await nextTick();
+  document.querySelector(".sheet-panel input:not([disabled])")?.focus();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+});
+</script>

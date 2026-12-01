@@ -26,15 +26,17 @@ const routes = [
               import(
                 /* webpackChunkName: "sales" */ "@/views/Sales/Home/Main.vue"
               ),
-          },
-          {
-            path: "formulario/:id?",
-            name: "formSales",
-            meta: { auth: true },
-            component: () =>
-              import(
-                /* webpackChunkName: "sales" */ "@/views/Sales/Form/Main.vue"
-              ),
+            children: [
+              {
+                path: "formulario/:id?",
+                name: "formSales",
+                meta: { auth: true },
+                component: () =>
+                  import(
+                    /* webpackChunkName: "sales" */ "@/views/Sales/Form/Main.vue"
+                  ),
+              },
+            ],
           },
         ],
       },
@@ -51,15 +53,17 @@ const routes = [
               import(
                 /* webpackChunkName: "client" */ "@/views/Clients/Home/Main.vue"
               ),
-          },
-          {
-            path: "formulario/:id?",
-            name: "formClients",
-            meta: { auth: true },
-            component: () =>
-              import(
-                /* webpackChunkName: "client" */ "@/views/Clients/Form/Main.vue"
-              ),
+            children: [
+              {
+                path: "formulario/:id?",
+                name: "formClients",
+                meta: { auth: true },
+                component: () =>
+                  import(
+                    /* webpackChunkName: "client" */ "@/views/Clients/Form/Main.vue"
+                  ),
+              },
+            ],
           },
         ],
       },
@@ -76,15 +80,17 @@ const routes = [
               import(
                 /* webpackChunkName: "product" */ "@/views/Products/Home/Main.vue"
               ),
-          },
-          {
-            path: "formulario/:id?",
-            name: "formProducts",
-            meta: { auth: true },
-            component: () =>
-              import(
-                /* webpackChunkName: "product" */ "@/views/Products/Form/Main.vue"
-              ),
+            children: [
+              {
+                path: "formulario/:id?",
+                name: "formProducts",
+                meta: { auth: true },
+                component: () =>
+                  import(
+                    /* webpackChunkName: "product" */ "@/views/Products/Form/Main.vue"
+                  ),
+              },
+            ],
           },
         ],
       },

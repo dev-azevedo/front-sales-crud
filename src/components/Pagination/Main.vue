@@ -1,109 +1,45 @@
 <template>
-  <div class="w-100 flex justify-between items-center px-10 mt-5">
-    <nav>
-      <ul class="flex">
-        <li
-          v-show="props.pageNumber > 1"
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer"
-          @click="firstPage()"
-        >
-          <i class="bi bi-chevron-double-left"></i>
-        </li>
-        <li
-          v-show="props.pageNumber > 1"
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer"
-          @click="backPage()"
-        >
-          <i class="bi bi-chevron-left"></i>
-        </li>
-
-        <li
-          v-show="props.pageNumber > 1"
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer"
-          @click="backPage()"
-        >
-          {{ props.pageNumber - 1 }}
-        </li>
-
-        <li
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer text-emerald-400 font-bold"
-        >
-          {{ props.pageNumber }}
-        </li>
-
-        <li
-          v-show="props.pageNumber < props.totalPages"
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer"
-          @click="nextPage()"
-        >
-          {{ props.pageNumber + 1 }}
-        </li>
-
-        <li
-          v-show="props.pageNumber < props.totalPages"
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer"
-          @click="nextPage()"
-        >
-          <i class="bi bi-chevron-right"></i>
-        </li>
-
-        <li
-          v-show="props.pageNumber < props.totalPages"
-          class="p-2 bg-white rounded-md shadow-lg me-1 cursor-pointer"
-          @click="lastPage()"
-        >
-          <i class="bi bi-chevron-double-right"></i>
-        </li>
-      </ul>
-    </nav>
-
-    <div class="">Total de items: {{ props.totalItems }}</div>
-
-    <select
-      class="bg-white rounded-md p-1 cursor-pointer hidden"
-      style="width: 60px !important"
-      v-model="pageSize"
-      @change="changePageSize()"
+  <nav
+    aria-label="Paginação"
+    class="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted"
+  >
+    <span
+      >Página {{ props.pageNumber }} de {{ props.totalPages }} ·
+      {{ props.totalItems }} itens</span
     >
-      <option :value="10">10</option>
-      <option :value="20">20</option>
-      <option :value="50">50</option>
-    </select>
-  </div>
+
+    <div class="flex gap-2">
+      <button
+        type="button"
+        class="pressable h-9 rounded-[9px] border border-line bg-white px-3.5 text-ink hover:bg-canvas"
+        :disabled="props.pageNumber <= 1"
+        @click="backPage()"
+      >
+        Anterior
+      </button>
+      <button
+        type="button"
+        class="pressable h-9 rounded-[9px] border border-line bg-white px-3.5 font-semibold text-ink hover:bg-canvas"
+        :disabled="props.pageNumber >= props.totalPages"
+        @click="nextPage()"
+      >
+        Próxima
+      </button>
+    </div>
+  </nav>
 </template>
 
 <script setup>
-import { defineProps, defineEmits, ref } from "vue";
-
-const pageSize = ref(null);
+import { defineProps, defineEmits } from "vue";
 
 const props = defineProps(["pageNumber", "totalPages", "totalItems"]);
 const emits = defineEmits(["changePageNumber", "changePageSize"]);
 
-const firstPage = () => {
-  emits("changePageNumber", 1);
-};
-
 const nextPage = () => {
-  let page = props.pageNumber;
-
-  page = parseInt(page + 1);
-  emits("changePageNumber", page);
-};
-
-const lastPage = () => {
-  emits("changePageNumber", props.totalPages);
+  emits("changePageNumber", parseInt(props.pageNumber + 1));
 };
 
 const backPage = () => {
-  let page = props.pageNumber;
-  page = parseInt(page - 1);
-  emits("changePageNumber", page);
-};
-
-const changePageSize = () => {
-  emits("changePageSize", pageSize.value);
+  emits("changePageNumber", parseInt(props.pageNumber - 1));
 };
 </script>
-
-<style lang="scss" scoped></style>
