@@ -23,7 +23,7 @@
     <span
       class="font-bold tracking-[-0.022em]"
       :class="large ? 'text-[26px]' : 'text-[19px]'"
-      >Balcão</span
+      >EasyCaixa</span
     >
   </span>
 </template>

@@ -4,7 +4,7 @@
       class="flex flex-[1_1_420px] items-center justify-center px-6 py-12"
     >
       <div class="flex w-full max-w-[400px] flex-col gap-7">
-        <router-link to="/" aria-label="Balcão, ir para o painel">
+        <router-link to="/" aria-label="EasyCaixa, ir para o painel">
           <BrandMark large />
         </router-link>
 
@@ -54,7 +54,7 @@
     >
       <span
         class="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#9FDCC3]"
-        >Seu balcão de vendas</span
+        >Seu caixa de vendas</span
       >
       <div class="flex flex-col gap-5">
         <p

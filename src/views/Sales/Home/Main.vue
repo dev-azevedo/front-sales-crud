@@ -23,10 +23,63 @@
       <template v-slot:lista>
         <SkeletonLoading v-if="isLoading" variant="rows" :rows="8" />
 
-        <div v-else class="card overflow-x-auto">
+        <div v-else class="card overflow-hidden md:overflow-x-auto">
+          <ul v-if="visibleSales.length > 0" class="md:hidden">
+            <li
+              v-for="sale in visibleSales"
+              :key="sale.id"
+              class="flex items-center gap-3 border-t border-hairline px-4 py-3 first:border-t-0"
+            >
+              <span
+                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-canvas text-[13px] font-semibold"
+                aria-hidden="true"
+                >{{ initialsOf(sale.client?.name) }}</span
+              >
+              <div class="flex min-w-0 flex-grow flex-col gap-0.5">
+                <span class="flex items-center gap-1.5">
+                  <span class="truncate text-[15px] font-semibold">{{
+                    sale.client?.name || "—"
+                  }}</span>
+                  <span
+                    v-if="isMine(sale)"
+                    class="flex-shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-dark"
+                    >Você</span
+                  >
+                </span>
+                <span class="truncate text-[13px] text-muted"
+                  >{{ sale.product?.description }} ·
+                  {{ sale.productQuantity }} un.</span
+                >
+              </div>
+              <div class="flex flex-shrink-0 flex-col items-end gap-1">
+                <span class="text-[15px] font-semibold tabular-nums">{{
+                  formatMoneyPtBr(sale.valueSale ?? 0)
+                }}</span>
+                <div v-if="isMine(sale)" class="flex gap-1">
+                  <button
+                    type="button"
+                    class="btn-icon h-8 w-8"
+                    aria-label="Editar venda"
+                    @click="updateSale(sale.id)"
+                  >
+                    <i class="bi bi-pencil text-sm" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon-danger h-8 w-8"
+                    aria-label="Excluir venda"
+                    @click="deleteSale(sale.id)"
+                  >
+                    <i class="bi bi-trash3 text-sm" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </li>
+          </ul>
+
           <table
             v-if="visibleSales.length > 0"
-            class="w-full min-w-[760px] border-collapse text-sm"
+            class="hidden w-full min-w-[760px] border-collapse text-sm md:table"
           >
             <thead>
               <tr class="text-left text-xs uppercase tracking-[0.04em] text-muted">

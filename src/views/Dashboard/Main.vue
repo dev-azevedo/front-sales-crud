@@ -204,8 +204,11 @@ const loadDashboard = async () => {
     totals.products = products.value.data.totalItems;
   }
   if (bestSeller.status === "fulfilled" && bestSeller.value.data) {
-    clientBestSeller.client = bestSeller.value.data.client;
-    clientBestSeller.saleCount = bestSeller.value.data.saleCount;
+    // API returns a ranking (array); the first entry is the top client.
+    const data = bestSeller.value.data;
+    const top = Array.isArray(data) ? data[0] : data;
+    clientBestSeller.client = top?.client || null;
+    clientBestSeller.saleCount = top?.saleCount ?? null;
   }
 
   const failed = [sales, clients, products].some((r) => r.status === "rejected");

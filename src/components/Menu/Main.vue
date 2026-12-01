@@ -4,7 +4,7 @@
     aria-label="Principal"
     class="material hidden w-[260px] flex-shrink-0 flex-col gap-7 border-r border-line px-4 py-6 lg:flex"
   >
-    <router-link to="/" class="px-2" aria-label="Balcão, ir para o painel">
+    <router-link to="/" class="px-2" aria-label="EasyCaixa, ir para o painel">
       <BrandMark />
     </router-link>
 
@@ -72,7 +72,7 @@
   <header
     class="material sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line px-4 lg:hidden"
   >
-    <router-link to="/" aria-label="Balcão, ir para o painel">
+    <router-link to="/" aria-label="EasyCaixa, ir para o painel">
       <BrandMark />
     </router-link>
 
