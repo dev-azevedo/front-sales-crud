@@ -79,9 +79,9 @@
                       type="button"
                       class="btn-icon"
                       aria-label="Editar venda"
-                      title="Editar"
+                      :title="isMine(sale) ? 'Editar' : 'Só o responsável pode editar'"
                       @click="updateSale(sale.id)"
-                      :disabled="validateMySale(sale.userName)"
+                      :disabled="!isMine(sale)"
                     >
                       <i class="bi bi-pencil" aria-hidden="true"></i>
                     </button>
@@ -89,9 +89,9 @@
                       type="button"
                       class="btn-icon-danger"
                       aria-label="Excluir venda"
-                      title="Excluir"
+                      :title="isMine(sale) ? 'Excluir' : 'Só o responsável pode excluir'"
                       @click="deleteSale(sale.id)"
-                      :disabled="validateMySale(sale.userName)"
+                      :disabled="!isMine(sale)"
                     >
                       <i class="bi bi-trash3" aria-hidden="true"></i>
                     </button>
@@ -258,10 +258,5 @@ const deleteSale = async (id) => {
   getSales();
 };
 
-const validateMySale = (userName) => {
-  if (user.value.email == userName) return true;
-
-  return false;
-};
 
 </script>
