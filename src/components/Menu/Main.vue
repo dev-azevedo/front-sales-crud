@@ -64,6 +64,8 @@
     <router-link v-else to="/inicio" class="btn-primary w-full">
       Entrar
     </router-link>
+
+    <Credits class="-mt-3 px-2" />
   </nav>
 
   <!-- Mobile: top bar -->
@@ -123,6 +125,7 @@ import { authUser } from "@/store/authStore";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import BrandMark from "@/components/BrandMark/Main.vue";
+import Credits from "@/components/Credits/Main.vue";
 
 const router = useRouter();
 const store = authUser();

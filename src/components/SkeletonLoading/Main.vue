@@ -22,9 +22,9 @@
       <div
         v-for="card in rows"
         :key="card"
-        class="card flex animate-pulse flex-col overflow-hidden"
+        class="card flex animate-pulse flex-col overflow-hidden border border-line"
       >
-        <div class="aspect-[4/3] w-full bg-hairline"></div>
+        <div class="aspect-[4/3] w-full border-b border-line bg-hairline"></div>
         <div class="flex flex-col gap-2 p-4">
           <span class="h-3.5 w-3/4 rounded bg-hairline"></span>
           <span class="h-3 w-1/3 rounded bg-canvas"></span>

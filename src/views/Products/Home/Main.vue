@@ -29,9 +29,9 @@
             <article
               v-for="product in products"
               :key="product.id"
-              class="card flex flex-col overflow-hidden"
+              class="card flex flex-col overflow-hidden border border-line"
             >
-              <div class="aspect-[4/3] w-full bg-canvas">
+              <div class="aspect-[4/3] w-full border-b border-line bg-canvas">
                 <img
                   v-if="product.pathImage"
                   :src="product.pathImage"
@@ -40,7 +40,7 @@
                 />
                 <div
                   v-else
-                  class="flex h-full w-full items-center justify-center text-muted"
+                  class="flex h-full w-full items-center justify-center bg-brand-soft text-brand"
                 >
                   <i class="bi bi-box-seam text-4xl" aria-hidden="true"></i>
                 </div>
